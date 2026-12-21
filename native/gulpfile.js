@@ -73,12 +73,11 @@ gulp.task('gen-simulator', async function () {
     console.log('=====================================\n');
     await new Promise((resolve, reject) => {
         var args = [];
-        args.push('-G');
         if (isWin32) {
-            args.push('Visual Studio 17 2022','-A','x64');
-        } 
-        else {
-            args.push('Xcode');
+            // 让 CMake 选择本机 Visual Studio 版本，保留 x64 目标。
+            args.push('-A', 'x64');
+        } else {
+            args.push('-G', 'Xcode');
             args.push(`-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64`);
         }
 
@@ -99,7 +98,10 @@ gulp.task('gen-simulator', async function () {
             cwd: simulatorProject,
             env: newEnv,
         });
-        cmakeProcess.on('close', () => {
+        cmakeProcess.on('close', (code, signal) => {
+            if (code !== 0) {
+                return reject(new Error(`CMake 配置失败：${signal || code}`));
+            }
             console.log('cmake finished!');
             resolve();
         });
@@ -138,7 +140,10 @@ gulp.task('gen-simulator', async function () {
             cwd: simulatorProject,
             env: newEnv,
         });
-        buildProcess.on('close', () => {
+        buildProcess.on('close', (code, signal) => {
+            if (code !== 0) {
+                return reject(new Error(`CMake 构建失败：${signal || code}`));
+            }
             console.log('cmake finished!');
             resolve();
         });

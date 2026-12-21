@@ -30,6 +30,7 @@
 /* protobuf config.h for MSVC.  On other platforms, this is generated
  * automatically by autoheader / autoconf / configure. */
 
+#if __has_include(<hash_map>) && __has_include(<hash_set>)
 /* the location of <hash_map> */
 #define HASH_MAP_H <hash_map>
 
@@ -52,6 +53,7 @@
 
 /* define if the compiler has hash_set */
 #define HAVE_HASH_SET 1
+#endif
 
 /* define if you want to use zlib.  See readme.txt for additional
  * requirements. */
