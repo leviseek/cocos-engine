@@ -404,6 +404,16 @@ export class UIRenderer extends Renderer {
         this._renderEntity.enabled = false;
     }
 
+    /**
+     * 归还首次激活前已分配的顶点块，此时组件不会收到 onDestroy。
+     */
+    public override _onPreDestroy (): void {
+        if (!this._isOnLoadCalled && this._renderData?.chunk) {
+            this.destroyRenderData();
+        }
+        super._onPreDestroy();
+    }
+
     public onDestroy (): void {
         this._renderEntity.setNode(null);
         if (this.node._uiProps.uiComp === this) {
