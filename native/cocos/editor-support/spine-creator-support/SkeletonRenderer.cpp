@@ -1153,15 +1153,19 @@ cc::Material *SkeletonRenderer::requestMaterial(uint16_t blendSrc, uint16_t blen
         BlendTargetInfo targetInfo;
         targetInfo.blendEq = gfx::BlendOp::ADD;
         targetInfo.blendAlphaEq = gfx::BlendOp::ADD;
-        targetInfo.blendSrc = (gfx::BlendFactor)blendSrc;
+        // 与 Web 端一致，仅内置滤色着色器将直通颜色预乘一次。
+        const bool screenStraight = blendSrc == static_cast<uint16_t>(gfx::BlendFactor::SRC_ALPHA) &&
+                                    blendDst == static_cast<uint16_t>(gfx::BlendFactor::ONE_MINUS_SRC_COLOR) &&
+                                    _material && _material->getEffectName() == "for2d/builtin-spine";
+        targetInfo.blendSrc = screenStraight ? gfx::BlendFactor::ONE : static_cast<gfx::BlendFactor>(blendSrc);
         targetInfo.blendDst = (gfx::BlendFactor)blendDst;
-        targetInfo.blendSrcAlpha = (gfx::BlendFactor)blendSrc;
+        targetInfo.blendSrcAlpha = targetInfo.blendSrc;
         targetInfo.blendDstAlpha = (gfx::BlendFactor)blendDst;
         BlendTargetInfoList targetList{targetInfo};
         stateInfo.targets = targetList;
         overrides.blendState = stateInfo;
         materialInstance->overridePipelineStates(overrides);
-        const MacroRecord macros{{"TWO_COLORED", _useTint}, {"USE_LOCAL", !_enableBatch}};
+        const MacroRecord macros{{"TWO_COLORED", _useTint}, {"USE_LOCAL", !_enableBatch}, {"SPINE_SCREEN_STRAIGHT", screenStraight}};
         materialInstance->recompileShaders(macros);
         _materialCaches[key] = materialInstance;
     }

@@ -84,6 +84,10 @@ CCProgram sprite-fs %{
       o *= v_light;
     #endif
 
+    #if SPINE_SCREEN_STRAIGHT
+      // 滤色的目标因子也会读取源 RGB，直通透明度的颜色在此预乘一次。
+      o.rgb *= o.a;
+    #endif
     ALPHA_TEST(o);
     return o;
   }

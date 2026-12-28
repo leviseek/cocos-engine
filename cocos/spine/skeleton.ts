@@ -1277,15 +1277,19 @@ export class Skeleton extends UIRenderer {
             inst = new MaterialInstance(matInfo);
         }
         this._materialCache[key] = inst;
+        // 内置滤色着色器先预乘片元颜色，混合时不能再乘一次透明度。
+        const screenStraight = src === BlendFactor.SRC_ALPHA && dst === BlendFactor.ONE_MINUS_SRC_COLOR
+            && inst.effectName === 'for2d/builtin-spine';
+        const source = screenStraight ? BlendFactor.ONE : src;
         inst.overridePipelineStates({
             blendState: {
                 blendColor: Color.WHITE,
                 targets: [{
                     blendEq: BlendOp.ADD,
                     blendAlphaEq: BlendOp.ADD,
-                    blendSrc: src,
+                    blendSrc: source,
                     blendDst: dst,
-                    blendSrcAlpha: src,
+                    blendSrcAlpha: source,
                     blendDstAlpha: dst,
                 }],
             },
@@ -1295,7 +1299,7 @@ export class Skeleton extends UIRenderer {
             useTwoColor = true;
         }
         const useLocal = !this._enableBatch;
-        inst.recompileShaders({ TWO_COLORED: useTwoColor, USE_LOCAL: useLocal });
+        inst.recompileShaders({ TWO_COLORED: useTwoColor, USE_LOCAL: useLocal, SPINE_SCREEN_STRAIGHT: screenStraight });
         return inst;
     }
 
